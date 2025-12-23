@@ -1,0 +1,4255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lanz Website - Multi Server Platform</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    
+    <style>
+        /* ==================== RESET & BASE ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --gray-light: #e5e7eb;
+            --gray-dark: #374151;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, var(--dark) 0%, #111827 100%);
+            color: var(--light);
+        }
+
+        /* ==================== ANIMATIONS ==================== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        /* ==================== LAYOUT ==================== */
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--gray);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-lg {
+            padding: 16px 32px;
+            font-size: 18px;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            color: inherit;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* ==================== CARDS ==================== */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            animation: slideUp 0.5s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.dark-mode .card {
+            background: rgba(31, 41, 55, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        body.dark-mode .card-header {
+            border-bottom-color: var(--gray-dark);
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        body.dark-mode .card-title {
+            color: var(--primary);
+        }
+
+        /* ==================== FORMS ==================== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        body.dark-mode .form-label {
+            color: var(--light);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+            color: var(--dark);
+        }
+
+        body.dark-mode .form-control {
+            background: var(--gray-dark);
+            border-color: var(--gray);
+            color: var(--light);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-text {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        /* ==================== MODALS ==================== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            overflow: hidden;
+            animation: slideDown 0.3s ease;
+        }
+
+        body.dark-mode .modal-content {
+            background: var(--dark);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        body.dark-mode .modal-footer {
+            border-top-color: var(--gray-dark);
+        }
+
+        /* ==================== NOTIFICATIONS ==================== */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 9998;
+            animation: slideUp 0.3s ease;
+            max-width: 400px;
+            border-left: 5px solid var(--primary);
+        }
+
+        body.dark-mode .notification {
+            background: var(--dark);
+        }
+
+        .notification.success {
+            border-left-color: var(--success);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification.info {
+            border-left-color: var(--info);
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .notification-icon {
+            font-size: 24px;
+        }
+
+        .notification.success .notification-icon {
+            color: var(--success);
+        }
+
+        .notification.error .notification-icon {
+            color: var(--danger);
+        }
+
+        .notification.warning .notification-icon {
+            color: var(--warning);
+        }
+
+        .notification.info .notification-icon {
+            color: var(--info);
+        }
+
+        .notification-text h4 {
+            margin-bottom: 5px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .notification-text p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        body.dark-mode .notification-text p {
+            color: var(--gray-light);
+        }
+
+        /* ==================== PRELOADER ==================== */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            transition: opacity 0.5s ease;
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 70px;
+            height: 70px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .preloader-text {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        /* ==================== SERVER INDICATORS ==================== */
+        .server-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .server-online {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .server-offline {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .server-maintenance {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .server-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .server-online .server-dot {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .server-offline .server-dot {
+            background: var(--danger);
+            box-shadow: 0 0 10px var(--danger);
+        }
+
+        .server-maintenance .server-dot {
+            background: var(--warning);
+            box-shadow: 0 0 10px var(--warning);
+        }
+
+        /* ==================== TABLES ==================== */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        body.dark-mode .table th,
+        body.dark-mode .table td {
+            border-bottom-color: var(--gray-dark);
+        }
+
+        .table th {
+            background: var(--gray-light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        body.dark-mode .table th {
+            background: var(--gray-dark);
+            color: var(--light);
+        }
+
+        .table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        body.dark-mode .table tr:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* ==================== BADGES ==================== */
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-primary {
+            background: rgba(102, 126, 234, 0.2);
+            color: var(--primary);
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info);
+        }
+
+        /* ==================== TABS ==================== */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--gray-light);
+            padding-bottom: 10px;
+            overflow-x: auto;
+        }
+
+        body.dark-mode .tabs {
+            border-bottom-color: var(--gray-dark);
+        }
+
+        .tab {
+            padding: 12px 25px;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ==================== USER PANEL ==================== */
+        #userPanel {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        body.dark-mode #userPanel {
+            background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+        }
+
+        .user-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.dark-mode .user-header {
+            background: rgba(31, 41, 55, 0.95);
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .user-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .logo-text h1 {
+            font-size: 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 25px;
+        }
+
+        .stat-item {
+            text-align: right;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        body.dark-mode .stat-label {
+            color: var(--gray-light);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .user-main {
+            padding: 40px 0;
+        }
+
+        .user-sidebar {
+            width: 250px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        body.dark-mode .user-sidebar {
+            background: rgba(31, 41, 55, 0.95);
+        }
+
+        .user-nav {
+            list-style: none;
+        }
+
+        .user-nav li {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .user-nav li:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(5px);
+        }
+
+        .user-nav li.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .user-content {
+            flex: 1;
+            padding-left: 30px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            animation: slideUp 0.5s ease;
+            transition: transform 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .dashboard-card i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .dashboard-card h3 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-card p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* ==================== ADMIN PANEL ==================== */
+        #adminPanel {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+        }
+
+        .admin-header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .admin-logo-text h1 {
+            font-size: 22px;
+            background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .admin-main {
+            padding: 40px 0;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .admin-stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .admin-stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .admin-stat-card i {
+            font-size: 35px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .admin-stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .admin-stat-card p {
+            color: var(--gray-light);
+            font-size: 14px;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1200px) {
+            .container {
+                max-width: 1140px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                max-width: 960px;
+            }
+            
+            .user-main .container {
+                flex-direction: column;
+            }
+            
+            .user-sidebar {
+                width: 100%;
+                margin-bottom: 30px;
+                position: static;
+            }
+            
+            .user-content {
+                padding-left: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                max-width: 720px;
+                padding: 0 15px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .user-header .container {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .user-stats {
+                justify-content: center;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                max-width: 540px;
+                padding: 0 10px;
+            }
+            
+            .modal-content {
+                width: 95%;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                justify-content: center;
+            }
+        }
+
+        /* ==================== CUSTOM SCROLLBAR ==================== */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-light);
+            border-radius: 5px;
+        }
+
+        body.dark-mode ::-webkit-scrollbar-track {
+            background: var(--gray-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* ==================== UTILITY CLASSES ==================== */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        
+        .mb-0 { margin-bottom: 0 !important; }
+        .mb-10 { margin-bottom: 10px !important; }
+        .mb-20 { margin-bottom: 20px !important; }
+        .mb-30 { margin-bottom: 30px !important; }
+        .mb-40 { margin-bottom: 40px !important; }
+        
+        .mt-0 { margin-top: 0 !important; }
+        .mt-10 { margin-top: 10px !important; }
+        .mt-20 { margin-top: 20px !important; }
+        .mt-30 { margin-top: 30px !important; }
+        .mt-40 { margin-top: 40px !important; }
+        
+        .p-0 { padding: 0 !important; }
+        .p-10 { padding: 10px !important; }
+        .p-20 { padding: 20px !important; }
+        .p-30 { padding: 30px !important; }
+        
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-10 { gap: 10px; }
+        .gap-20 { gap: 20px; }
+        .gap-30 { gap: 30px; }
+        
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        
+        .rounded { border-radius: 8px; }
+        .rounded-lg { border-radius: 15px; }
+        .rounded-full { border-radius: 9999px; }
+        
+        .shadow { box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }
+        .shadow-lg { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); }
+        
+        .opacity-50 { opacity: 0.5; }
+        .opacity-75 { opacity: 0.75; }
+        
+        .cursor-pointer { cursor: pointer; }
+        
+        .animate-pulse { animation: pulse 2s infinite; }
+        .animate-spin { animation: spin 1s linear infinite; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+    </style>
+</head>
+<body>
+    <!-- Preloader -->
+    <div id="preloader" class="preloader">
+        <div class="loader"></div>
+        <div class="preloader-text" id="preloaderText">Loading Lanz Website...</div>
+    </div>
+
+    <!-- User Panel (Hidden by default) -->
+    <div id="userPanel" class="hidden">
+        <!-- Header -->
+        <header class="user-header">
+            <div class="container">
+                <div class="logo">
+                    <img src="https://img1.pixhost.to/images/11048/672868747_kayzen.jpg" alt="Lanz Logo" class="logo-img">
+                    <div class="logo-text">
+                        <h1>Lanz Website</h1>
+                        <p>Multi Server Platform</p>
+                    </div>
+                </div>
+                
+                <div class="user-info">
+                    <div class="user-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Saldo</div>
+                            <div class="stat-value" id="userBalance">Rp 0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Masa Aktif</div>
+                            <div class="stat-value" id="userExpiry">0 Hari</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Server</div>
+                            <div class="stat-value">
+                                <span id="userServerStatus" class="server-indicator server-online">
+                                    <span class="server-dot"></span>
+                                    <span>Online</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="themeToggle" class="btn-icon">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <button id="userLogout" class="btn-danger btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="user-main">
+            <div class="container flex">
+                <!-- Sidebar -->
+                <aside class="user-sidebar">
+                    <nav>
+                        <ul class="user-nav">
+                            <li class="active" data-tab="dashboard">
+                                <i class="fas fa-home"></i> Dashboard
+                            </li>
+                            <li data-tab="reach">
+                                <i class="fas fa-paper-plane"></i> Kirim Reach
+                            </li>
+                            <li data-tab="channel">
+                                <i class="fas fa-check-circle"></i> Cek Channel
+                            </li>
+                            <li data-tab="iqc">
+                                <i class="fas fa-image"></i> IQC Foto
+                            </li>
+                            <li data-tab="sticker">
+                                <i class="fas fa-sticky-note"></i> Buat Stiker
+                            </li>
+                            <li data-tab="history">
+                                <i class="fas fa-history"></i> Riwayat
+                            </li>
+                            <li data-tab="members">
+                                <i class="fas fa-users"></i> Anggota
+                            </li>
+                            <li data-tab="settings">
+                                <i class="fas fa-cog"></i> Pengaturan
+                            </li>
+                        </ul>
+                    </nav>
+                    
+                    <div class="mt-30">
+                        <h4 class="mb-10"><i class="fas fa-info-circle"></i> Info Server</h4>
+                        <div class="text-sm opacity-75">
+                            <p>ID: <span id="serverId">Loading...</span></p>
+                            <p>Pengguna: <span id="serverUsers">0</span></p>
+                            <p>Uptime: <span id="serverUptime">00:00:00</span></p>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Content Area -->
+                <section class="user-content w-full">
+                    <!-- Dashboard Tab -->
+                    <div id="dashboard" class="tab-content active">
+                        <h2 class="card-title mb-30">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </h2>
+                        
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card">
+                                <i class="fas fa-paper-plane"></i>
+                                <h3 id="totalReach">0</h3>
+                                <p>Total Reach Dikirim</p>
+                            </div>
+                            <div class="dashboard-card">
+                                <i class="fas fa-users"></i>
+                                <h3 id="totalFollowers">0</h3>
+                                <p>Pengikut Dicek</p>
+                            </div>
+                            <div class="dashboard-card">
+                                <i class="fas fa-image"></i>
+                                <h3 id="totalIQC">0</h3>
+                                <p>IQC Dibuat</p>
+                            </div>
+                            <div class="dashboard-card">
+                                <i class="fas fa-sticky-note"></i>
+                                <h3 id="totalStickers">0</h3>
+                                <p>Stiker Dibuat</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-bolt"></i> Akses Cepat</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="flex flex-wrap gap-20">
+                                    <button class="btn-primary" data-action="reach">
+                                        <i class="fas fa-paper-plane"></i> Kirim Reach
+                                    </button>
+                                    <button class="btn-success" data-action="channel">
+                                        <i class="fas fa-search"></i> Cek Channel
+                                    </button>
+                                    <button class="btn-warning" data-action="iqc">
+                                        <i class="fas fa-image"></i> Buat IQC
+                                    </button>
+                                    <button class="btn-info" data-action="sticker">
+                                        <i class="fas fa-sticky-note"></i> Buat Stiker
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-history"></i> Aktivitas Terbaru</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="recentActivity" class="text-center p-20">
+                                    <p class="opacity-50">Belum ada aktivitas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Send Reach Tab -->
+                    <div id="reach" class="tab-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-paper-plane"></i> Kirim Reach</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-link"></i> Link Channel</label>
+                                    <input type="url" id="channelLink" class="form-control" 
+                                           placeholder="https://chat.whatsapp.com/..." required>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle"></i> Support: WhatsApp, Telegram, Instagram, Facebook
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label"><i class="fas fa-smile"></i> Emoji</label>
+                                        <select id="reachEmoji" class="form-control">
+                                            <option value="👍">👍 Like</option>
+                                            <option value="❤️">❤️ Love</option>
+                                            <option value="🔥">🔥 Fire</option>
+                                            <option value="🎉">🎉 Celebration</option>
+                                            <option value="🚀">🚀 Rocket</option>
+                                            <option value="⭐">⭐ Star</option>
+                                            <option value="💯">💯 Perfect</option>
+                                            <option value="👏">👏 Clap</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label"><i class="fas fa-hashtag"></i> Jumlah</label>
+                                        <input type="number" id="reachCount" class="form-control" 
+                                               min="1" max="1000" value="10" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-edit"></i> Emoji Kustom</label>
+                                    <input type="text" id="customEmoji" class="form-control" 
+                                           placeholder="Masukkan emoji kustom" maxlength="5">
+                                </div>
+                                
+                                <div class="flex gap-20 mt-30">
+                                    <button id="checkLink" class="btn-secondary">
+                                        <i class="fas fa-search"></i> Cek Link
+                                    </button>
+                                    <button id="sendReach" class="btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Kirim Reach
+                                    </button>
+                                </div>
+                                
+                                <div id="linkResult" class="mt-20 hidden">
+                                    <div class="p-15 rounded bg-gray-light">
+                                        <p><strong>Platform:</strong> <span id="detectedPlatform">-</span></p>
+                                        <p><strong>Status:</strong> <span id="linkStatus">-</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Check Channel Tab -->
+                    <div id="channel" class="tab-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-check-circle"></i> Verifikasi Channel</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-link"></i> URL Channel</label>
+                                    <input type="url" id="channelUrl" class="form-control" 
+                                           placeholder="https://chat.whatsapp.com/..." required>
+                                </div>
+                                
+                                <button id="verifyChannel" class="btn-primary">
+                                    <i class="fas fa-shield-alt"></i> Verifikasi Channel
+                                </button>
+                                
+                                <div id="verificationResult" class="mt-30 hidden">
+                                    <h4 class="mb-20"><i class="fas fa-clipboard-check"></i> Hasil Verifikasi</h4>
+                                    <div class="grid grid-cols-2 gap-20">
+                                        <div class="p-15 rounded bg-gray-light">
+                                            <p class="text-sm opacity-75">Nama Channel</p>
+                                            <p class="font-bold" id="verifiedName">-</p>
+                                        </div>
+                                        <div class="p-15 rounded bg-gray-light">
+                                            <p class="text-sm opacity-75">Pengikut</p>
+                                            <p class="font-bold" id="verifiedFollowers">-</p>
+                                        </div>
+                                        <div class="p-15 rounded bg-gray-light">
+                                            <p class="text-sm opacity-75">Platform</p>
+                                            <p class="font-bold" id="verifiedPlatform">-</p>
+                                        </div>
+                                        <div class="p-15 rounded bg-gray-light">
+                                            <p class="text-sm opacity-75">Status</p>
+                                            <p class="font-bold" id="verifiedStatus">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IQC Photo Tab -->
+                    <div id="iqc" class="tab-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-image"></i> Buat IQC Foto</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="flex gap-30">
+                                    <div class="w-1/2">
+                                        <canvas id="iqcCanvas" width="500" height="500" 
+                                                class="w-full rounded-lg shadow"></canvas>
+                                    </div>
+                                    <div class="w-1/2">
+                                        <div class="form-group">
+                                            <label class="form-label"><i class="fas fa-font"></i> Teks</label>
+                                            <input type="text" id="iqcText" class="form-control" 
+                                                   value="LANZ IQC" placeholder="Masukkan teks">
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label"><i class="fas fa-palette"></i> Gaya</label>
+                                            <select id="iqcStyle" class="form-control">
+                                                <option value="modern">Modern</option>
+                                                <option value="vintage">Vintage</option>
+                                                <option value="gradient">Gradient</option>
+                                                <option value="minimal">Minimal</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label"><i class="fas fa-fill-drip"></i> Warna</label>
+                                            <input type="color" id="iqcColor" class="form-control p-0" value="#667eea">
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label"><i class="fas fa-upload"></i> Upload Gambar</label>
+                                            <input type="file" id="iqcImage" class="form-control" accept="image/*">
+                                        </div>
+                                        
+                                        <div class="flex gap-20 mt-30">
+                                            <button id="generateIQC" class="btn-primary">
+                                                <i class="fas fa-magic"></i> Generate
+                                            </button>
+                                            <button id="saveIQC" class="btn-success">
+                                                <i class="fas fa-download"></i> Simpan
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Create Sticker Tab -->
+                    <div id="sticker" class="tab-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-sticky-note"></i> Buat Stiker</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="flex gap-30">
+                                    <div class="w-1/2">
+                                        <div id="stickerPreview" class="w-full h-64 rounded-lg bg-gray-light flex items-center justify-center">
+                                            <div class="text-center">
+                                                <i class="fas fa-sticky-note text-4xl opacity-50"></i>
+                                                <p class="mt-10 opacity-50">Preview Stiker</p>
+                                            </div>
+                                        </div>
+                                        <div class="text-sm text-center mt-10 opacity-75">
+                                            <p>Format: PNG 512x512px</p>
+                                            <p>Background: Transparan</p>
+                                        </div>
+                                    </div>
+                                    <div class="w-1/2">
+                                        <div class="form-group">
+                                            <label class="form-label"><i class="fas fa-upload"></i> Upload Gambar</label>
+                                            <input type="file" id="stickerImage" class="form-control" accept="image/*">
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label"><i class="fas fa-font"></i> Teks Stiker</label>
+                                            <input type="text" id="stickerText" class="form-control" 
+                                                   placeholder="Teks untuk stiker">
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label"><i class="fas fa-smile"></i> Emoji</label>
+                                            <input type="text" id="stickerEmoji" class="form-control" 
+                                                   placeholder="😀" maxlength="2">
+                                        </div>
+                                        
+                                        <div class="flex gap-20 mt-30">
+                                            <button id="createSticker" class="btn-primary">
+                                                <i class="fas fa-plus-circle"></i> Buat Stiker
+                                            </button>
+                                            <button id="exportSticker" class="btn-success">
+                                                <i class="fab fa-whatsapp"></i> Ekspor ke WhatsApp
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Tab -->
+                    <div id="history" class="tab-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-history"></i> Riwayat Aktivitas</h3>
+                                <button id="clearHistory" class="btn-danger btn-sm">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label"><i class="fas fa-filter"></i> Filter</label>
+                                        <select id="historyFilter" class="form-control">
+                                            <option value="all">Semua</option>
+                                            <option value="reach">Reach</option>
+                                            <option value="channel">Channel</option>
+                                            <option value="iqc">IQC</option>
+                                            <option value="sticker">Stiker</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label"><i class="fas fa-calendar"></i> Tanggal</label>
+                                        <input type="date" id="historyDate" class="form-control">
+                                    </div>
+                                </div>
+                                
+                                <div id="historyList" class="mt-20">
+                                    <div class="text-center p-20 opacity-50">
+                                        <i class="fas fa-history text-3xl"></i>
+                                        <p class="mt-10">Belum ada riwayat</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Members Tab -->
+                    <div id="members" class="tab-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-users"></i> Manajemen Anggota</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label"><i class="fas fa-user"></i> Nama</label>
+                                        <input type="text" id="memberName" class="form-control" 
+                                               placeholder="Nama anggota">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label"><i class="fas fa-user-tag"></i> Role</label>
+                                        <select id="memberRole" class="form-control">
+                                            <option value="member">Member</option>
+                                            <option value="vip">VIP</option>
+                                            <option value="admin">Admin</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label"><i class="fas fa-money-bill-wave"></i> Saldo</label>
+                                        <input type="number" id="memberBalance" class="form-control" 
+                                               min="0" value="50000">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label"><i class="fas fa-calendar"></i> Masa Aktif (hari)</label>
+                                        <input type="number" id="memberExpiry" class="form-control" 
+                                               min="1" max="365" value="30">
+                                    </div>
+                                </div>
+                                
+                                <button id="addMember" class="btn-primary">
+                                    <i class="fas fa-plus-circle"></i> Tambah Anggota
+                                </button>
+                                
+                                <div class="mt-30">
+                                    <h4 class="mb-20">Daftar Anggota</h4>
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Nama</th>
+                                                    <th>Role</th>
+                                                    <th>Saldo</th>
+                                                    <th>Masa Aktif</th>
+                                                    <th>Status</th>
+                                                    <th>Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="membersList">
+                                                <tr>
+                                                    <td colspan="6" class="text-center opacity-50">Belum ada anggota</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Tab -->
+                    <div id="settings" class="tab-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-cog"></i> Pengaturan</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="grid grid-cols-2 gap-30">
+                                    <div class="p-20 rounded-lg bg-gray-light">
+                                        <h4 class="mb-20"><i class="fas fa-paint-brush"></i> Tema</h4>
+                                        <div class="flex items-center justify-between">
+                                            <span>Mode Gelap</span>
+                                            <label class="switch">
+                                                <input type="checkbox" id="darkModeToggle">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-20 rounded-lg bg-gray-light">
+                                        <h4 class="mb-20"><i class="fas fa-bell"></i> Notifikasi</h4>
+                                        <div class="flex items-center justify-between">
+                                            <span>Aktifkan Notifikasi</span>
+                                            <label class="switch">
+                                                <input type="checkbox" id="notificationsToggle" checked>
+                                                <span class="slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-20 rounded-lg bg-gray-light">
+                                        <h4 class="mb-20"><i class="fas fa-language"></i> Bahasa</h4>
+                                        <select id="languageSelect" class="form-control">
+                                            <option value="id">Bahasa Indonesia</option>
+                                            <option value="en">English</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="p-20 rounded-lg bg-gray-light">
+                                        <h4 class="mb-20"><i class="fas fa-database"></i> Data</h4>
+                                        <button id="clearData" class="btn-danger btn-sm w-full">
+                                            <i class="fas fa-trash"></i> Hapus Data Lokal
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-30">
+                                    <h4 class="mb-20"><i class="fas fa-info-circle"></i> Informasi Sistem</h4>
+                                    <div class="grid grid-cols-2 gap-20">
+                                        <div class="p-15 rounded bg-gray-light">
+                                            <p class="text-sm opacity-75">Versi</p>
+                                            <p class="font-bold">2.1.0</p>
+                                        </div>
+                                        <div class="p-15 rounded bg-gray-light">
+                                            <p class="text-sm opacity-75">Status Server</p>
+                                            <p class="font-bold" id="systemStatus">Online</p>
+                                        </div>
+                                        <div class="p-15 rounded bg-gray-light">
+                                            <p class="text-sm opacity-75">Browser</p>
+                                            <p class="font-bold" id="browserInfo">-</p>
+                                        </div>
+                                        <div class="p-15 rounded bg-gray-light">
+                                            <p class="text-sm opacity-75">Storage</p>
+                                            <p class="font-bold" id="storageInfo">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Panel (Hidden by default) -->
+    <div id="adminPanel" class="hidden">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="container">
+                <div class="admin-logo">
+                    <img src="https://img1.pixhost.to/images/11048/672868747_kayzen.jpg" alt="Admin Logo" class="admin-logo-img">
+                    <div class="admin-logo-text">
+                        <h1>Admin Panel Lanz</h1>
+                        <p>Multi Server Control Center</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-20">
+                    <div class="server-indicator server-online">
+                        <span class="server-dot"></span>
+                        <span id="adminServerStatus">Master Server Online</span>
+                    </div>
+                    
+                    <button id="adminLogout" class="btn-danger btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="container">
+                <div class="admin-stats">
+                    <div class="admin-stat-card">
+                        <i class="fas fa-users"></i>
+                        <h3 id="totalUsers">0</h3>
+                        <p>Total Pengguna</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <i class="fas fa-key"></i>
+                        <h3 id="totalKeys">0</h3>
+                        <p>Keys Aktif</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <i class="fas fa-server"></i>
+                        <h3 id="totalServers">2</h3>
+                        <p>Server Aktif</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h3 id="totalRevenue">Rp 0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab active" data-tab="keys">
+                        <i class="fas fa-key"></i> Manage Keys
+                    </button>
+                    <button class="tab" data-tab="users">
+                        <i class="fas fa-users"></i> Manage Users
+                    </button>
+                    <button class="tab" data-tab="servers">
+                        <i class="fas fa-server"></i> Manage Servers
+                    </button>
+                    <button class="tab" data-tab="settings">
+                        <i class="fas fa-cogs"></i> Settings
+                    </button>
+                </div>
+                
+                <!-- Keys Management -->
+                <div id="keys" class="tab-content active">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-key"></i> Generate Key</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-font"></i> Prefix</label>
+                                    <input type="text" id="keyPrefix" class="form-control" value="LANZ-">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-hashtag"></i> Panjang</label>
+                                    <input type="number" id="keyLength" class="form-control" min="8" max="32" value="16">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-user-tag"></i> Role</label>
+                                    <select id="keyRole" class="form-control">
+                                        <option value="member">Member</option>
+                                        <option value="vip">VIP</option>
+                                        <option value="premium">Premium</option>
+                                        <option value="admin">Admin</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-money-bill-wave"></i> Saldo (Rp)</label>
+                                    <input type="number" id="keyBalance" class="form-control" min="0" value="100000">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-calendar"></i> Masa Aktif (hari)</label>
+                                    <input type="number" id="keyExpiry" class="form-control" min="1" max="9999" value="30">
+                                    <div class="form-text">9999 = tidak terbatas</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-user-plus"></i> Limit Pengguna</label>
+                                    <input type="number" id="keyLimit" class="form-control" min="1" max="100" value="1">
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-20">
+                                <button id="generateKey" class="btn-primary">
+                                    <i class="fas fa-key"></i> Generate Key
+                                </button>
+                                <button id="generateMultiple" class="btn-secondary">
+                                    <i class="fas fa-keyboard"></i> Generate 10 Keys
+                                </button>
+                            </div>
+                            
+                            <div id="generatedKeyContainer" class="mt-30 hidden">
+                                <div class="p-20 rounded-lg bg-gray-light">
+                                    <h4 class="mb-10"><i class="fas fa-key"></i> Key Berhasil Dibuat</h4>
+                                    <div class="flex items-center gap-10 mb-10">
+                                        <code id="generatedKey" class="flex-1 p-10 rounded bg-dark text-white font-mono"></code>
+                                        <button id="copyKey" class="btn-icon">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-10">
+                                        <div class="p-10 rounded bg-dark">
+                                            <p class="text-sm opacity-75">Role</p>
+                                            <p class="font-bold" id="generatedRole">-</p>
+                                        </div>
+                                        <div class="p-10 rounded bg-dark">
+                                            <p class="text-sm opacity-75">Saldo</p>
+                                            <p class="font-bold" id="generatedBalance">-</p>
+                                        </div>
+                                        <div class="p-10 rounded bg-dark">
+                                            <p class="text-sm opacity-75">Masa Aktif</p>
+                                            <p class="font-bold" id="generatedExpiry">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-list"></i> Daftar Keys</h3>
+                            <button id="refreshKeys" class="btn-secondary btn-sm">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Key</th>
+                                            <th>Role</th>
+                                            <th>Saldo</th>
+                                            <th>Masa Aktif</th>
+                                            <th>Digunakan</th>
+                                            <th>Status</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="keysList">
+                                        <tr>
+                                            <td colspan="7" class="text-center opacity-50">Belum ada key</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Management -->
+                <div id="users" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-user-friends"></i> Pengguna Aktif</h3>
+                            <div class="flex items-center gap-10">
+                                <input type="text" id="userSearch" class="form-control" placeholder="Cari pengguna...">
+                                <i class="fas fa-search opacity-50"></i>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid grid-cols-4 gap-20 mb-30">
+                                <div class="p-15 rounded-lg bg-dark text-center">
+                                    <p class="text-sm opacity-75">Aktif</p>
+                                    <p class="text-2xl font-bold" id="activeUsers">0</p>
+                                </div>
+                                <div class="p-15 rounded-lg bg-dark text-center">
+                                    <p class="text-sm opacity-75">Kadaluarsa</p>
+                                    <p class="text-2xl font-bold" id="expiredUsers">0</p>
+                                </div>
+                                <div class="p-15 rounded-lg bg-dark text-center">
+                                    <p class="text-sm opacity-75">VIP</p>
+                                    <p class="text-2xl font-bold" id="vipUsers">0</p>
+                                </div>
+                                <div class="p-15 rounded-lg bg-dark text-center">
+                                    <p class="text-sm opacity-75">Online</p>
+                                    <p class="text-2xl font-bold" id="onlineUsers">0</p>
+                                </div>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Nama</th>
+                                            <th>Key</th>
+                                            <th>Role</th>
+                                            <th>Saldo</th>
+                                            <th>Masa Aktif</th>
+                                            <th>Status</th>
+                                            <th>Terakhir Aktif</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminUsersList">
+                                        <tr>
+                                            <td colspan="8" class="text-center opacity-50">Belum ada pengguna</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-user-edit"></i> Edit Pengguna</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-user"></i> Pilih Pengguna</label>
+                                    <select id="editUserSelect" class="form-control">
+                                        <option value="">Pilih pengguna</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-user-tag"></i> Role</label>
+                                    <select id="editUserRole" class="form-control">
+                                        <option value="member">Member</option>
+                                        <option value="vip">VIP</option>
+                                        <option value="premium">Premium</option>
+                                        <option value="admin">Admin</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-money-bill-wave"></i> Saldo (Rp)</label>
+                                    <input type="number" id="editUserBalance" class="form-control" min="0">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-calendar"></i> Tambah Masa Aktif (hari)</label>
+                                    <input type="number" id="editUserExpiry" class="form-control" min="0" value="0">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-toggle-on"></i> Status</label>
+                                    <select id="editUserStatus" class="form-control">
+                                        <option value="active">Aktif</option>
+                                        <option value="suspended">Ditangguhkan</option>
+                                        <option value="expired">Kadaluarsa</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-20">
+                                <button id="updateUser" class="btn-primary">
+                                    <i class="fas fa-save"></i> Update
+                                </button>
+                                <button id="deleteUser" class="btn-danger">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Servers Management -->
+                <div id="servers" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-server"></i> Server Monitoring</h3>
+                            <div class="flex items-center gap-10">
+                                <span id="serverTime">00:00:00</span>
+                                <button id="refreshServers" class="btn-icon">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid grid-cols-2 gap-20">
+                                <!-- User Server -->
+                                <div class="p-20 rounded-lg bg-dark">
+                                    <div class="flex items-center justify-between mb-15">
+                                        <div>
+                                            <h4 class="font-bold">User Server</h4>
+                                            <p class="text-sm opacity-75" id="userServerInfo">Server untuk pengguna</p>
+                                        </div>
+                                        <span id="userServerStatusBadge" class="server-indicator server-online">
+                                            <span class="server-dot"></span>
+                                            <span>Online</span>
+                                        </span>
+                                    </div>
+                                    <div class="space-y-10">
+                                        <div class="flex justify-between">
+                                            <span class="opacity-75">Pengguna:</span>
+                                            <span class="font-bold" id="userServerUsers">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="opacity-75">Uptime:</span>
+                                            <span class="font-bold" id="userServerUptime">00:00:00</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="opacity-75">Memory:</span>
+                                            <span class="font-bold" id="userServerMemory">0%</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="opacity-75">CPU:</span>
+                                            <span class="font-bold" id="userServerCPU">0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-10 mt-15">
+                                        <button class="btn-secondary btn-sm flex-1" data-server="user" data-action="restart">
+                                            <i class="fas fa-redo"></i> Restart
+                                        </button>
+                                        <button class="btn-danger btn-sm flex-1" data-server="user" data-action="stop">
+                                            <i class="fas fa-stop"></i> Stop
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Admin Server -->
+                                <div class="p-20 rounded-lg bg-dark">
+                                    <div class="flex items-center justify-between mb-15">
+                                        <div>
+                                            <h4 class="font-bold">Admin Server</h4>
+                                            <p class="text-sm opacity-75" id="adminServerInfo">Server untuk admin</p>
+                                        </div>
+                                        <span id="adminServerStatusBadge" class="server-indicator server-online">
+                                            <span class="server-dot"></span>
+                                            <span>Online</span>
+                                        </span>
+                                    </div>
+                                    <div class="space-y-10">
+                                        <div class="flex justify-between">
+                                            <span class="opacity-75">Admin Online:</span>
+                                            <span class="font-bold" id="adminServerAdmins">1</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="opacity-75">Uptime:</span>
+                                            <span class="font-bold" id="adminServerUptime">00:00:00</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="opacity-75">Memory:</span>
+                                            <span class="font-bold" id="adminServerMemory">0%</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="opacity-75">CPU:</span>
+                                            <span class="font-bold" id="adminServerCPU">0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-10 mt-15">
+                                        <button class="btn-secondary btn-sm flex-1" data-server="admin" data-action="restart">
+                                            <i class="fas fa-redo"></i> Restart
+                                        </button>
+                                        <button class="btn-danger btn-sm flex-1" data-server="admin" data-action="stop">
+                                            <i class="fas fa-stop"></i> Stop
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-cogs"></i> Server Control</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-terminal"></i> Tindakan</label>
+                                    <select id="serverAction" class="form-control">
+                                        <option value="restart">Restart Server</option>
+                                        <option value="stop">Stop Server</option>
+                                        <option value="maintenance">Mode Maintenance</option>
+                                        <option value="delete">Hapus Server</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label"><i class="fas fa-hashtag"></i> Server ID (Opsional)</label>
+                                    <input type="text" id="serverIdInput" class="form-control" 
+                                           placeholder="user / admin / kosongkan untuk semua">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label"><i class="fas fa-envelope"></i> Pes ke Pengguna</label>
+                                <textarea id="serverMessage" class="form-control" rows="3" 
+                                          placeholder="Pesan yang akan dikirim ke pengguna..."></textarea>
+                            </div>
+                            
+                            <button id="executeServerAction" class="btn-danger">
+                                <i class="fas fa-play"></i> Eksekusi Tindakan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Settings -->
+                <div id="settings" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-sliders-h"></i> Pengaturan Admin</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid grid-cols-2 gap-30">
+                                <div class="p-20 rounded-lg bg-dark">
+                                    <h4 class="mb-15"><i class="fas fa-shield-alt"></i> Keamanan</h4>
+                                    <button id="changePassword" class="btn-secondary w-full">
+                                        <i class="fas fa-key"></i> Ubah Password
+                                    </button>
+                                </div>
+                                
+                                <div class="p-20 rounded-lg bg-dark">
+                                    <h4 class="mb-15"><i class="fas fa-database"></i> Database</h4>
+                                    <div class="flex gap-10">
+                                        <button id="backupData" class="btn-secondary flex-1">
+                                            <i class="fas fa-download"></i> Backup
+                                        </button>
+                                        <button id="restoreData" class="btn-secondary flex-1">
+                                            <i class="fas fa-upload"></i> Restore
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="p-20 rounded-lg bg-dark">
+                                    <h4 class="mb-15"><i class="fas fa-chart-line"></i> Analytics</h4>
+                                    <button id="viewAnalytics" class="btn-secondary w-full">
+                                        <i class="fas fa-chart-bar"></i> Lihat Analytics
+                                    </button>
+                                </div>
+                                
+                                <div class="p-20 rounded-lg bg-dark">
+                                    <h4 class="mb-15"><i class="fas fa-bell"></i> Notifikasi</h4>
+                                    <div class="flex items-center justify-between">
+                                        <span>Aktifkan</span>
+                                        <label class="switch">
+                                            <input type="checkbox" id="adminNotifications" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-30">
+                                <h4 class="mb-20"><i class="fas fa-info-circle"></i> Informasi Sistem</h4>
+                                <div class="grid grid-cols-2 gap-20">
+                                    <div class="p-15 rounded bg-dark">
+                                        <p class="text-sm opacity-75">Versi Sistem</p>
+                                        <p class="font-bold">Admin Panel v2.1.0</p>
+                                    </div>
+                                    <div class="p-15 rounded bg-dark">
+                                        <p class="text-sm opacity-75">Total Pengguna</p>
+                                        <p class="font-bold" id="systemTotalUsers">0</p>
+                                    </div>
+                                    <div class="p-15 rounded bg-dark">
+                                        <p class="text-sm opacity-75">Total Keys</p>
+                                        <p class="font-bold" id="systemTotalKeys">0</p>
+                                    </div>
+                                    <div class="p-15 rounded bg-dark">
+                                        <p class="text-sm opacity-75">Server Aktif</p>
+                                        <p class="font-bold" id="systemActiveServers">2</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Key Modal (Initial) -->
+    <div id="keyModal" class="modal">
+        <div class="modal-content animate__animated animate__bounceIn">
+            <div class="modal-header">
+                <h2><i class="fas fa-key"></i> Masukkan Key Akses</h2>
+            </div>
+            <div class="modal-body">
+                <p>Untuk mengakses Lanz Website, Anda memerlukan key akses dari admin.</p>
+                
+                <div class="form-group mt-20">
+                    <label class="form-label"><i class="fas fa-key"></i> Key Akses</label>
+                    <input type="text" id="accessKey" class="form-control" 
+                           placeholder="Masukkan key Anda di sini" autofocus>
+                </div>
+                
+                <div class="form-text mt-10">
+                    <i class="fas fa-info-circle"></i> Key hanya berlaku untuk 1x penggunaan
+                </div>
+                
+                <div class="text-center mt-30">
+                    <button id="submitKey" class="btn-primary btn-lg">
+                        <i class="fas fa-unlock"></i> Masuk ke Website
+                    </button>
+                </div>
+                
+                <div class="text-center mt-20">
+                    <button id="adminAccess" class="btn-outline btn-sm">
+                        <i class="fas fa-user-shield"></i> Akses Admin Panel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="modal hidden">
+        <div class="modal-content animate__animated animate__bounceIn">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-shield"></i> Admin Login</h2>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-20">
+                    <img src="https://img1.pixhost.to/images/11048/672868747_kayzen.jpg" 
+                         alt="Admin" class="logo-img" style="width: 80px; height: 80px;">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="adminUsername" class="form-control" 
+                           placeholder="Masukkan username admin" value="admin">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-key"></i> Password</label>
+                    <input type="password" id="adminPassword" class="form-control" 
+                           placeholder="Masukkan password admin" value="admin123">
+                </div>
+                
+                <div class="text-center mt-30">
+                    <button id="adminLogin" class="btn-primary btn-lg">
+                        <i class="fas fa-sign-in-alt"></i> Login ke Admin Panel
+                    </button>
+                </div>
+                
+                <div class="text-center mt-20">
+                    <button id="backToKey" class="btn-outline btn-sm">
+                        <i class="fas fa-arrow-left"></i> Kembali ke Key Input
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal hidden">
+        <div class="modal-content animate__animated animate__bounceIn">
+            <div class="modal-header">
+                <h2><i class="fas fa-check-circle"></i> Berhasil!</h2>
+            </div>
+            <div class="modal-body">
+                <p id="successMessage">Operasi berhasil dilakukan!</p>
+                <div class="text-center mt-20">
+                    <button id="closeSuccess" class="btn-primary">
+                        <i class="fas fa-check"></i> OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal hidden">
+        <div class="modal-content animate__animated animate__shakeX">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-circle"></i> Error!</h2>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage">Terjadi kesalahan!</p>
+                <div class="text-center mt-20">
+                    <button id="closeError" class="btn-danger">
+                        <i class="fas fa-times"></i> Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expiry Modal -->
+    <div id="expiryModal" class="modal hidden">
+        <div class="modal-content animate__animated animate__tada">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Masa Aktif Habis!</h2>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-clock text-5xl text-warning mb-20"></i>
+                    <p class="text-lg font-bold">SERVER ANDA SUDAH KADALUARSA</p>
+                    <p class="mt-10">DI HARAPKAN JIKA INGIN MENGAKSES WEBSITENYA LAGI, BELI KE ADMIN KEY NYA</p>
+                </div>
+                <div class="text-center mt-30">
+                    <button id="logoutExpired" class="btn-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Export Modal -->
+    <div id="whatsappModal" class="modal hidden">
+        <div class="modal-content animate__animated animate__slideInUp">
+            <div class="modal-header">
+                <h2><i class="fab fa-whatsapp"></i> Ekspor ke WhatsApp</h2>
+            </div>
+            <div class="modal-body">
+                <p>Stiker berhasil dibuat! Klik tombol di bawah untuk mengirim stiker ke WhatsApp.</p>
+                <div class="flex gap-20 mt-30">
+                    <button id="openWhatsApp" class="btn-success flex-1">
+                        <i class="fab fa-whatsapp"></i> Buka WhatsApp
+                    </button>
+                    <button id="downloadSticker" class="btn-secondary flex-1">
+                        <i class="fas fa-download"></i> Download Stiker
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification hidden">
+        <div class="notification-content">
+            <i class="fas fa-bell notification-icon"></i>
+            <div class="notification-text">
+                <h4 id="notificationTitle">Notification</h4>
+                <p id="notificationMessage">This is a notification message</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // ==================== FIREBASE CONFIGURATION ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEXAMPLE1234567890abcdefghijklmnopq",
+            authDomain: "lanz-website.firebaseapp.com",
+            projectId: "lanz-website",
+            storageBucket: "lanz-website.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdef1234567890abcdef"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+        const storage = firebase.storage();
+
+        // Collections
+        const usersCollection = db.collection("users");
+        const keysCollection = db.collection("keys");
+        const serversCollection = db.collection("servers");
+        const historyCollection = db.collection("history");
+        const adminCollection = db.collection("admin");
+
+        // ==================== GLOBAL VARIABLES ====================
+        let currentUser = null;
+        let userData = null;
+        let currentKey = null;
+        let isDarkMode = false;
+        let userHistory = [];
+        let allUsers = [];
+        let allKeys = [];
+        let serverStatus = {
+            user: { online: true, users: 0, uptime: 0, memory: 0, cpu: 0 },
+            admin: { online: true, admins: 1, uptime: 0, memory: 0, cpu: 0 }
+        };
+
+        // Admin credentials (Change in production!)
+        const ADMIN_CREDENTIALS = {
+            username: "admin",
+            password: "admin123",
+            masterKey: "LANZ-MASTER-2024"
+        };
+
+        // ==================== SERVER EMULATION ====================
+        class Server {
+            constructor(type) {
+                this.type = type;
+                this.status = 'online';
+                this.startTime = Date.now();
+                this.connectedUsers = new Set();
+                this.stats = {
+                    memory: Math.floor(Math.random() * 30) + 10,
+                    cpu: Math.floor(Math.random() * 20) + 5
+                };
+            }
+
+            getUptime() {
+                const uptime = Date.now() - this.startTime;
+                const hours = Math.floor(uptime / (1000 * 60 * 60));
+                const minutes = Math.floor((uptime % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((uptime % (1000 * 60)) / 1000);
+                return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            connect(userId) {
+                this.connectedUsers.add(userId);
+                return this.status === 'online';
+            }
+
+            disconnect(userId) {
+                this.connectedUsers.delete(userId);
+            }
+
+            getConnectedCount() {
+                return this.connectedUsers.size;
+            }
+
+            restart() {
+                this.status = 'restarting';
+                setTimeout(() => {
+                    this.status = 'online';
+                    this.startTime = Date.now();
+                    this.stats = {
+                        memory: Math.floor(Math.random() * 30) + 10,
+                        cpu: Math.floor(Math.random() * 20) + 5
+                    };
+                }, 3000);
+                return 'Server restarting...';
+            }
+
+            stop() {
+                this.status = 'offline';
+                this.connectedUsers.clear();
+                return 'Server stopped';
+            }
+
+            getStatus() {
+                return {
+                    status: this.status,
+                    uptime: this.getUptime(),
+                    connected: this.getConnectedCount(),
+                    memory: this.stats.memory,
+                    cpu: this.stats.cpu
+                };
+            }
+        }
+
+        // Create two separate servers
+        const userServer = new Server('user');
+        const adminServer = new Server('admin');
+
+        // ==================== DOM ELEMENTS ====================
+        const preloader = document.getElementById('preloader');
+        const preloaderText = document.getElementById('preloaderText');
+        const keyModal = document.getElementById('keyModal');
+        const adminLoginModal = document.getElementById('adminLoginModal');
+        const userPanel = document.getElementById('userPanel');
+        const adminPanel = document.getElementById('adminPanel');
+        const successModal = document.getElementById('successModal');
+        const errorModal = document.getElementById('errorModal');
+        const expiryModal = document.getElementById('expiryModal');
+        const whatsappModal = document.getElementById('whatsappModal');
+        const notification = document.getElementById('notification');
+
+        // User Panel Elements
+        const accessKeyInput = document.getElementById('accessKey');
+        const submitKeyBtn = document.getElementById('submitKey');
+        const adminAccessBtn = document.getElementById('adminAccess');
+        const userLogoutBtn = document.getElementById('userLogout');
+        const themeToggle = document.getElementById('themeToggle');
+        const userBalance = document.getElementById('userBalance');
+        const userExpiry = document.getElementById('userExpiry');
+        const userServerStatus = document.getElementById('userServerStatus');
+        const serverId = document.getElementById('serverId');
+        const serverUsers = document.getElementById('serverUsers');
+        const serverUptime = document.getElementById('serverUptime');
+        const totalReach = document.getElementById('totalReach');
+        const totalFollowers = document.getElementById('totalFollowers');
+        const totalIQC = document.getElementById('totalIQC');
+        const totalStickers = document.getElementById('totalStickers');
+        const recentActivity = document.getElementById('recentActivity');
+
+        // Navigation
+        const navItems = document.querySelectorAll('.user-nav li');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const tabs = document.querySelectorAll('.tab');
+
+        // Reach Tab
+        const channelLink = document.getElementById('channelLink');
+        const reachEmoji = document.getElementById('reachEmoji');
+        const reachCount = document.getElementById('reachCount');
+        const customEmoji = document.getElementById('customEmoji');
+        const checkLinkBtn = document.getElementById('checkLink');
+        const sendReachBtn = document.getElementById('sendReach');
+        const linkResult = document.getElementById('linkResult');
+        const detectedPlatform = document.getElementById('detectedPlatform');
+        const linkStatus = document.getElementById('linkStatus');
+
+        // Channel Tab
+        const channelUrl = document.getElementById('channelUrl');
+        const verifyChannelBtn = document.getElementById('verifyChannel');
+        const verificationResult = document.getElementById('verificationResult');
+        const verifiedName = document.getElementById('verifiedName');
+        const verifiedFollowers = document.getElementById('verifiedFollowers');
+        const verifiedPlatform = document.getElementById('verifiedPlatform');
+        const verifiedStatus = document.getElementById('verifiedStatus');
+
+        // IQC Tab
+        const iqcCanvas = document.getElementById('iqcCanvas');
+        const iqcText = document.getElementById('iqcText');
+        const iqcStyle = document.getElementById('iqcStyle');
+        const iqcColor = document.getElementById('iqcColor');
+        const iqcImage = document.getElementById('iqcImage');
+        const generateIQCBtn = document.getElementById('generateIQC');
+        const saveIQCBtn = document.getElementById('saveIQC');
+
+        // Sticker Tab
+        const stickerImage = document.getElementById('stickerImage');
+        const stickerText = document.getElementById('stickerText');
+        const stickerEmoji = document.getElementById('stickerEmoji');
+        const createStickerBtn = document.getElementById('createSticker');
+        const exportStickerBtn = document.getElementById('exportSticker');
+        const stickerPreview = document.getElementById('stickerPreview');
+
+        // History Tab
+        const historyFilter = document.getElementById('historyFilter');
+        const historyDate = document.getElementById('historyDate');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistory');
+
+        // Members Tab
+        const memberName = document.getElementById('memberName');
+        const memberRole = document.getElementById('memberRole');
+        const memberBalance = document.getElementById('memberBalance');
+        const memberExpiry = document.getElementById('memberExpiry');
+        const addMemberBtn = document.getElementById('addMember');
+        const membersList = document.getElementById('membersList');
+
+        // Settings Tab
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const notificationsToggle = document.getElementById('notificationsToggle');
+        const languageSelect = document.getElementById('languageSelect');
+        const clearDataBtn = document.getElementById('clearData');
+        const systemStatus = document.getElementById('systemStatus');
+        const browserInfo = document.getElementById('browserInfo');
+        const storageInfo = document.getElementById('storageInfo');
+
+        // Admin Panel Elements
+        const adminUsername = document.getElementById('adminUsername');
+        const adminPassword = document.getElementById('adminPassword');
+        const adminLoginBtn = document.getElementById('adminLogin');
+        const backToKeyBtn = document.getElementById('backToKey');
+        const adminLogoutBtn = document.getElementById('adminLogout');
+        const adminServerStatus = document.getElementById('adminServerStatus');
+
+        // Admin Keys Tab
+        const keyPrefix = document.getElementById('keyPrefix');
+        const keyLength = document.getElementById('keyLength');
+        const keyRole = document.getElementById('keyRole');
+        const keyBalance = document.getElementById('keyBalance');
+        const keyExpiry = document.getElementById('keyExpiry');
+        const keyLimit = document.getElementById('keyLimit');
+        const generateKeyBtn = document.getElementById('generateKey');
+        const generateMultipleBtn = document.getElementById('generateMultiple');
+        const generatedKeyContainer = document.getElementById('generatedKeyContainer');
+        const generatedKey = document.getElementById('generatedKey');
+        const generatedRole = document.getElementById('generatedRole');
+        const generatedBalance = document.getElementById('generatedBalance');
+        const generatedExpiry = document.getElementById('generatedExpiry');
+        const copyKeyBtn = document.getElementById('copyKey');
+        const refreshKeysBtn = document.getElementById('refreshKeys');
+        const keysList = document.getElementById('keysList');
+
+        // Admin Users Tab
+        const userSearch = document.getElementById('userSearch');
+        const activeUsers = document.getElementById('activeUsers');
+        const expiredUsers = document.getElementById('expiredUsers');
+        const vipUsers = document.getElementById('vipUsers');
+        const onlineUsers = document.getElementById('onlineUsers');
+        const adminUsersList = document.getElementById('adminUsersList');
+        const editUserSelect = document.getElementById('editUserSelect');
+        const editUserRole = document.getElementById('editUserRole');
+        const editUserBalance = document.getElementById('editUserBalance');
+        const editUserExpiry = document.getElementById('editUserExpiry');
+        const editUserStatus = document.getElementById('editUserStatus');
+        const updateUserBtn = document.getElementById('updateUser');
+        const deleteUserBtn = document.getElementById('deleteUser');
+
+        // Admin Servers Tab
+        const serverTime = document.getElementById('serverTime');
+        const refreshServersBtn = document.getElementById('refreshServers');
+        const userServerStatusBadge = document.getElementById('userServerStatusBadge');
+        const userServerInfo = document.getElementById('userServerInfo');
+        const userServerUsers = document.getElementById('userServerUsers');
+        const userServerUptime = document.getElementById('userServerUptime');
+        const userServerMemory = document.getElementById('userServerMemory');
+        const userServerCPU = document.getElementById('userServerCPU');
+        const adminServerStatusBadge = document.getElementById('adminServerStatusBadge');
+        const adminServerInfo = document.getElementById('adminServerInfo');
+        const adminServerAdmins = document.getElementById('adminServerAdmins');
+        const adminServerUptime = document.getElementById('adminServerUptime');
+        const adminServerMemory = document.getElementById('adminServerMemory');
+        const adminServerCPU = document.getElementById('adminServerCPU');
+        const serverAction = document.getElementById('serverAction');
+        const serverIdInput = document.getElementById('serverIdInput');
+        const serverMessage = document.getElementById('serverMessage');
+        const executeServerActionBtn = document.getElementById('executeServerAction');
+
+        // Admin Settings Tab
+        const changePasswordBtn = document.getElementById('changePassword');
+        const backupDataBtn = document.getElementById('backupData');
+        const restoreDataBtn = document.getElementById('restoreData');
+        const viewAnalyticsBtn = document.getElementById('viewAnalytics');
+        const adminNotifications = document.getElementById('adminNotifications');
+        const systemTotalUsers = document.getElementById('systemTotalUsers');
+        const systemTotalKeys = document.getElementById('systemTotalKeys');
+        const systemActiveServers = document.getElementById('systemActiveServers');
+
+        // Modal Elements
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const closeSuccess = document.getElementById('closeSuccess');
+        const closeError = document.getElementById('closeError');
+        const logoutExpired = document.getElementById('logoutExpired');
+        const openWhatsApp = document.getElementById('openWhatsApp');
+        const downloadSticker = document.getElementById('downloadSticker');
+
+        // Notification Elements
+        const notificationTitle = document.getElementById('notificationTitle');
+        const notificationMessage = document.getElementById('notificationMessage');
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function showNotification(type, title, message, duration = 5000) {
+            notification.className = `notification ${type}`;
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            notification.classList.remove('hidden');
+            
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, duration);
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successModal.classList.remove('hidden');
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorModal.classList.remove('hidden');
+        }
+
+        function hidePreloader() {
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+            }, 1000);
+        }
+
+        function generateRandomKey(prefix = 'LANZ-', length = 16) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let key = prefix;
+            
+            for (let i = 0; i < length; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+                if (i % 4 === 3 && i < length - 1) {
+                    key += '-';
+                }
+            }
+            
+            return key;
+        }
+
+        function formatDate(date) {
+            return new Date(date).toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function detectPlatformFromUrl(url) {
+            if (!url) return 'Unknown';
+            
+            if (url.includes('whatsapp')) return 'WhatsApp';
+            if (url.includes('t.me')) return 'Telegram';
+            if (url.includes('instagram')) return 'Instagram';
+            if (url.includes('facebook')) return 'Facebook';
+            if (url.includes('youtube')) return 'YouTube';
+            if (url.includes('twitter')) return 'Twitter';
+            if (url.includes('tiktok')) return 'TikTok';
+            
+            return 'Website';
+        }
+
+        function validateUrl(url) {
+            try {
+                new URL(url);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        // ==================== USER SESSION MANAGEMENT ====================
+        function checkUserSession() {
+            const savedUser = localStorage.getItem('lanzUser');
+            const savedKey = localStorage.getItem('lanzKey');
+            
+            if (savedUser && savedKey) {
+                try {
+                    userData = JSON.parse(savedUser);
+                    currentKey = savedKey;
+                    
+                    // Check expiry
+                    const expiryDate = new Date(userData.expiryDate);
+                    const now = new Date();
+                    
+                    if (expiryDate > now && userData.status === 'active') {
+                        // Connect to user server
+                        if (userServer.connect(userData.id)) {
+                            initializeUserPanel();
+                        } else {
+                            showError('User server is offline');
+                            localStorage.clear();
+                            showKeyModal();
+                        }
+                    } else {
+                        showExpiryModal();
+                    }
+                } catch (error) {
+                    localStorage.clear();
+                    showKeyModal();
+                }
+            } else {
+                showKeyModal();
+            }
+        }
+
+        function showKeyModal() {
+            keyModal.style.display = 'flex';
+            adminLoginModal.classList.add('hidden');
+            userPanel.classList.add('hidden');
+            adminPanel.classList.add('hidden');
+        }
+
+        function showAdminLoginModal() {
+            keyModal.classList.add('hidden');
+            adminLoginModal.classList.remove('hidden');
+        }
+
+        function initializeUserPanel() {
+            keyModal.classList.add('hidden');
+            adminLoginModal.classList.add('hidden');
+            userPanel.classList.remove('hidden');
+            adminPanel.classList.add('hidden');
+            
+            updateUserUI();
+            loadUserData();
+            setupEventListeners();
+            startUserUpdates();
+            
+            // Add to history
+            addUserHistory('login', 'Login ke sistem');
+            showNotification('success', 'Selamat Datang!', `Halo ${userData.name || 'Pengguna'}!`);
+        }
+
+        function initializeAdminPanel() {
+            keyModal.classList.add('hidden');
+            adminLoginModal.classList.add('hidden');
+            userPanel.classList.add('hidden');
+            adminPanel.classList.remove('hidden');
+            
+            // Connect to admin server
+            adminServer.connect('admin-' + Date.now());
+            
+            updateAdminUI();
+            loadAdminData();
+            setupAdminEventListeners();
+            startAdminUpdates();
+        }
+
+        function updateUserUI() {
+            if (!userData) return;
+            
+            userBalance.textContent = `Rp ${userData.balance.toLocaleString()}`;
+            
+            const expiryDate = new Date(userData.expiryDate);
+            const now = new Date();
+            const daysLeft = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24));
+            userExpiry.textContent = `${daysLeft} Hari`;
+            
+            // Update server info
+            updateServerInfo();
+        }
+
+        function updateServerInfo() {
+            const status = userServer.getStatus();
+            serverId.textContent = `USR-${Date.now().toString().slice(-6)}`;
+            serverUsers.textContent = status.connected;
+            serverUptime.textContent = status.uptime;
+            
+            // Update server status indicator
+            if (status.status === 'online') {
+                userServerStatus.className = 'server-indicator server-online';
+                userServerStatus.innerHTML = '<span class="server-dot"></span><span>Online</span>';
+            } else if (status.status === 'restarting') {
+                userServerStatus.className = 'server-indicator server-maintenance';
+                userServerStatus.innerHTML = '<span class="server-dot"></span><span>Restarting</span>';
+            } else {
+                userServerStatus.className = 'server-indicator server-offline';
+                userServerStatus.innerHTML = '<span class="server-dot"></span><span>Offline</span>';
+            }
+        }
+
+        function loadUserData() {
+            // Load from localStorage
+            const stats = JSON.parse(localStorage.getItem('lanzStats')) || {
+                totalReach: 0,
+                totalFollowers: 0,
+                totalIQC: 0,
+                totalStickers: 0
+            };
+            
+            totalReach.textContent = stats.totalReach;
+            totalFollowers.textContent = stats.totalFollowers;
+            totalIQC.textContent = stats.totalIQC;
+            totalStickers.textContent = stats.totalStickers;
+            
+            // Load history
+            loadHistory();
+            
+            // Load members
+            loadMembers();
+        }
+
+        function setupEventListeners() {
+            // Navigation
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const tabId = item.getAttribute('data-tab');
+                    
+                    // Update active nav
+                    navItems.forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    
+                    // Show tab content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Quick actions
+            document.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const action = this.getAttribute('data-action');
+                    switch(action) {
+                        case 'reach':
+                            document.querySelector('[data-tab="reach"]').click();
+                            break;
+                        case 'channel':
+                            document.querySelector('[data-tab="channel"]').click();
+                            break;
+                        case 'iqc':
+                            document.querySelector('[data-tab="iqc"]').click();
+                            break;
+                        case 'sticker':
+                            document.querySelector('[data-tab="sticker"]').click();
+                            break;
+                    }
+                });
+            });
+
+            // Logout
+            userLogoutBtn.addEventListener('click', logoutUser);
+            
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // Reach tab
+            checkLinkBtn.addEventListener('click', checkLink);
+            sendReachBtn.addEventListener('click', sendReach);
+            
+            // Channel tab
+            verifyChannelBtn.addEventListener('click', verifyChannel);
+            
+            // IQC tab
+            generateIQCBtn.addEventListener('click', generateIQC);
+            saveIQCBtn.addEventListener('click', saveIQC);
+            iqcImage.addEventListener('change', handleIQCImageUpload);
+            
+            // Sticker tab
+            createStickerBtn.addEventListener('click', createSticker);
+            exportStickerBtn.addEventListener('click', exportSticker);
+            stickerImage.addEventListener('change', handleStickerImageUpload);
+            
+            // History tab
+            historyFilter.addEventListener('change', loadHistory);
+            historyDate.addEventListener('change', loadHistory);
+            clearHistoryBtn.addEventListener('click', clearHistory);
+            
+            // Members tab
+            addMemberBtn.addEventListener('click', addMember);
+            
+            // Settings tab
+            darkModeToggle.addEventListener('change', toggleDarkMode);
+            notificationsToggle.addEventListener('change', updateNotifications);
+            languageSelect.addEventListener('change', updateLanguage);
+            clearDataBtn.addEventListener('click', clearLocalData);
+            
+            // Modals
+            closeSuccess.addEventListener('click', () => successModal.classList.add('hidden'));
+            closeError.addEventListener('click', () => errorModal.classList.add('hidden'));
+            logoutExpired.addEventListener('click', logoutUser);
+            openWhatsApp.addEventListener('click', openWhatsAppApp);
+            downloadSticker.addEventListener('click', downloadStickerFile);
+        }
+
+        function startUserUpdates() {
+            // Update server info every 5 seconds
+            setInterval(updateServerInfo, 5000);
+            
+            // Update time every second
+            setInterval(() => {
+                serverUptime.textContent = userServer.getStatus().uptime;
+            }, 1000);
+            
+            // Check expiry every minute
+            setInterval(() => {
+                if (userData) {
+                    const expiryDate = new Date(userData.expiryDate);
+                    const now = new Date();
+                    if (expiryDate <= now) {
+                        showExpiryModal();
+                    }
+                }
+            }, 60000);
+        }
+
+        // ==================== USER FEATURES ====================
+        function checkLink() {
+            const link = channelLink.value.trim();
+            
+            if (!link) {
+                showError('Silakan masukkan link channel');
+                return;
+            }
+            
+            if (!validateUrl(link)) {
+                showError('Format link tidak valid');
+                return;
+            }
+            
+            const platform = detectPlatformFromUrl(link);
+            detectedPlatform.textContent = platform;
+            linkStatus.textContent = 'Memeriksa...';
+            linkResult.classList.remove('hidden');
+            
+            // Simulate checking
+            setTimeout(() => {
+                const isValid = Math.random() > 0.2; // 80% valid
+                linkStatus.textContent = isValid ? 'Valid ✓' : 'Tidak valid ✗';
+                linkStatus.style.color = isValid ? '#10b981' : '#ef4444';
+                
+                if (isValid) {
+                    addUserHistory('check', `Memeriksa link ${platform}`, link);
+                    showNotification('success', 'Link Valid', 'Link channel dapat digunakan');
+                } else {
+                    showNotification('error', 'Link Tidak Valid', 'Link channel tidak dapat digunakan');
+                }
+            }, 1500);
+        }
+
+        function sendReach() {
+            const link = channelLink.value.trim();
+            const emoji = customEmoji.value || reachEmoji.value;
+            const count = parseInt(reachCount.value);
+            
+            if (!link) {
+                showError('Silakan masukkan link channel');
+                return;
+            }
+            
+            if (count < 1 || count > 1000) {
+                showError('Jumlah reach harus 1-1000');
+                return;
+            }
+            
+            const cost = count * 100; // Rp 100 per reach
+            
+            if (userData.balance < cost) {
+                showError('Saldo tidak cukup!');
+                return;
+            }
+            
+            // Simulate sending reach
+            showNotification('info', 'Mengirim Reach', 'Sedang mengirim reach...');
+            
+            setTimeout(() => {
+                // Deduct balance
+                userData.balance -= cost;
+                localStorage.setItem('lanzUser', JSON.stringify(userData));
+                
+                // Update stats
+                const stats = JSON.parse(localStorage.getItem('lanzStats')) || {
+                    totalReach: 0,
+                    totalFollowers: 0,
+                    totalIQC: 0,
+                    totalStickers: 0
+                };
+                stats.totalReach += count;
+                localStorage.setItem('lanzStats', JSON.stringify(stats));
+                
+                // Update UI
+                updateUserUI();
+                totalReach.textContent = stats.totalReach;
+                
+                // Add to history
+                addUserHistory('reach', `Mengirim ${count} reach ${emoji}`, link);
+                
+                showSuccess(`Berhasil mengirim ${count} reach ${emoji}! Biaya: Rp ${cost.toLocaleString()}`);
+                showNotification('success', 'Reach Terkirim!', `${count} reach berhasil dikirim`);
+            }, 2000);
+        }
+
+        function verifyChannel() {
+            const url = channelUrl.value.trim();
+            
+            if (!url) {
+                showError('Silakan masukkan URL channel');
+                return;
+            }
+            
+            if (!validateUrl(url)) {
+                showError('Format URL tidak valid');
+                return;
+            }
+            
+            showNotification('info', 'Memverifikasi', 'Sedang memverifikasi channel...');
+            
+            setTimeout(() => {
+                const platform = detectPlatformFromUrl(url);
+                const followers = Math.floor(Math.random() * 10000) + 1000;
+                const isVerified = Math.random() > 0.3;
+                
+                verifiedName.textContent = `Channel ${platform}`;
+                verifiedFollowers.textContent = followers.toLocaleString();
+                verifiedPlatform.textContent = platform;
+                verifiedStatus.textContent = isVerified ? 'Aktif ✓' : 'Tidak Aktif ✗';
+                verifiedStatus.style.color = isVerified ? '#10b981' : '#ef4444';
+                
+                verificationResult.classList.remove('hidden');
+                
+                // Update stats
+                const stats = JSON.parse(localStorage.getItem('lanzStats')) || {
+                    totalReach: 0,
+                    totalFollowers: 0,
+                    totalIQC: 0,
+                    totalStickers: 0
+                };
+                stats.totalFollowers += followers;
+                localStorage.setItem('lanzStats', JSON.stringify(stats));
+                totalFollowers.textContent = stats.totalFollowers;
+                
+                addUserHistory('channel', `Memverifikasi channel ${platform}`, `${followers} pengikut`);
+                showNotification('success', 'Verifikasi Berhasil', 'Channel berhasil diverifikasi');
+            }, 2000);
+        }
+
+        function generateIQC() {
+            const ctx = iqcCanvas.getContext('2d');
+            const text = iqcText.value || 'LANZ IQC';
+            const style = iqcStyle.value;
+            const color = iqcColor.value;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, 500, 500);
+            
+            // Generate based on style
+            switch(style) {
+                case 'modern':
+                    drawModernIQC(ctx, text, color);
+                    break;
+                case 'vintage':
+                    drawVintageIQC(ctx, text, color);
+                    break;
+                case 'gradient':
+                    drawGradientIQC(ctx, text, color);
+                    break;
+                case 'minimal':
+                    drawMinimalIQC(ctx, text, color);
+                    break;
+            }
+            
+            addUserHistory('iqc', `Membuat IQC ${style}`, text);
+            
+            // Update stats
+            const stats = JSON.parse(localStorage.getItem('lanzStats')) || {
+                totalReach: 0,
+                totalFollowers: 0,
+                totalIQC: 0,
+                totalStickers: 0
+            };
+            stats.totalIQC++;
+            localStorage.setItem('lanzStats', JSON.stringify(stats));
+            totalIQC.textContent = stats.totalIQC;
+            
+            showNotification('success', 'IQC Berhasil', 'IQC foto telah dibuat');
+        }
+
+        function drawModernIQC(ctx, text, color) {
+            // Draw gradient background
+            const gradient = ctx.createLinearGradient(0, 0, 500, 500);
+            gradient.addColorStop(0, color);
+            gradient.addColorStop(1, lightenColor(color, 50));
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 500, 500);
+            
+            // Draw text
+            ctx.font = 'bold 60px Arial';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 250, 250);
+            
+            // Draw border
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(50, 50, 400, 400);
+        }
+
+        function drawVintageIQC(ctx, text, color) {
+            // Vintage background
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(0, 0, 500, 500);
+            
+            // Add texture
+            for (let i = 0; i < 500; i += 10) {
+                for (let j = 0; j < 500; j += 10) {
+                    if (Math.random() > 0.7) {
+                        ctx.fillStyle = 'rgba(139, 69, 19, 0.5)';
+                        ctx.fillRect(i, j, 5, 5);
+                    }
+                }
+            }
+            
+            // Draw text
+            ctx.font = 'italic 70px Times New Roman';
+            ctx.fillStyle = '#DAA520';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 250, 250);
+        }
+
+        function drawGradientIQC(ctx, text, color) {
+            // Radial gradient
+            const gradient = ctx.createRadialGradient(250, 250, 0, 250, 250, 250);
+            gradient.addColorStop(0, color);
+            gradient.addColorStop(1, darkenColor(color, 50));
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 500, 500);
+            
+            // Text with shadow
+            ctx.font = 'bold 80px Arial';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 250, 250);
+            ctx.shadowBlur = 0;
+        }
+
+        function drawMinimalIQC(ctx, text, color) {
+            // Clean background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 500, 500);
+            
+            // Minimal border
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 10;
+            ctx.strokeRect(25, 25, 450, 450);
+            
+            // Minimal text
+            ctx.font = '300 50px Arial';
+            ctx.fillStyle = '#333333';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 250, 250);
+        }
+
+        function lightenColor(color, percent) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            
+            return '#' + (
+                0x1000000 +
+                (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                (B < 255 ? B < 1 ? 0 : B : 255)
+            ).toString(16).slice(1);
+        }
+
+        function darkenColor(color, percent) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) - amt;
+            const G = (num >> 8 & 0x00FF) - amt;
+            const B = (num & 0x0000FF) - amt;
+            
+            return '#' + (
+                0x1000000 +
+                (R > 0 ? R : 0) * 0x10000 +
+                (G > 0 ? G : 0) * 0x100 +
+                (B > 0 ? B : 0)
+            ).toString(16).slice(1);
+        }
+
+        function handleIQCImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const ctx = iqcCanvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 500, 500);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveIQC() {
+            const canvas = iqcCanvas;
+            const link = document.createElement('a');
+            link.download = `iqc-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            showNotification('success', 'IQC Tersimpan', 'IQC berhasil disimpan ke perangkat');
+        }
+
+        function createSticker() {
+            const text = stickerText.value;
+            const emoji = stickerEmoji.value;
+            
+            // Create sticker preview
+            stickerPreview.innerHTML = `
+                <div class="text-center">
+                    <div class="text-4xl mb-10">${emoji || '😀'}</div>
+                    <p class="text-lg font-bold">${text || 'Stiker'}</p>
+                    <p class="text-sm opacity-75 mt-5">512x512px</p>
+                </div>
+            `;
+            
+            addUserHistory('sticker', `Membuat stiker${text ? ': ' + text : ''}`, emoji);
+            
+            // Update stats
+            const stats = JSON.parse(localStorage.getItem('lanzStats')) || {
+                totalReach: 0,
+                totalFollowers: 0,
+                totalIQC: 0,
+                totalStickers: 0
+            };
+            stats.totalStickers++;
+            localStorage.setItem('lanzStats', JSON.stringify(stats));
+            totalStickers.textContent = stats.totalStickers;
+            
+            showNotification('success', 'Stiker Berhasil', 'Stiker telah dibuat');
+        }
+
+        function handleStickerImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                stickerPreview.innerHTML = `
+                    <img src="${e.target.result}" alt="Sticker" class="w-full h-full object-contain rounded-lg">
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function exportSticker() {
+            whatsappModal.classList.remove('hidden');
+        }
+
+        function openWhatsAppApp() {
+            window.open('https://web.whatsapp.com', '_blank');
+            whatsappModal.classList.add('hidden');
+            showNotification('success', 'WhatsApp Dibuka', 'Buka WhatsApp untuk mengimpor stiker');
+        }
+
+        function downloadStickerFile() {
+            // Create a simple sticker image
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            
+            // Draw sticker
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 512, 512);
+            
+            const text = stickerText.value || 'Stiker';
+            const emoji = stickerEmoji.value || '😀';
+            
+            ctx.font = 'bold 40px Arial';
+            ctx.fillStyle = '#000000';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(emoji + ' ' + text, 256, 256);
+            
+            // Download
+            const link = document.createElement('a');
+            link.download = `sticker-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            whatsappModal.classList.add('hidden');
+            showNotification('success', 'Stiker Diunduh', 'Stiker berhasil diunduh');
+        }
+
+        function loadHistory() {
+            const filter = historyFilter.value;
+            const date = historyDate.value;
+            
+            const history = JSON.parse(localStorage.getItem('lanzHistory')) || [];
+            
+            let filteredHistory = history;
+            if (filter !== 'all') {
+                filteredHistory = history.filter(item => item.type === filter);
+            }
+            
+            if (date) {
+                filteredHistory = filteredHistory.filter(item => {
+                    const itemDate = new Date(item.timestamp).toISOString().split('T')[0];
+                    return itemDate === date;
+                });
+            }
+            
+            if (filteredHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div class="text-center p-20 opacity-50">
+                        <i class="fas fa-history text-3xl"></i>
+                        <p class="mt-10">Tidak ada riwayat</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filteredHistory.forEach((item, index) => {
+                if (index >= 20) return; // Limit to 20 items
+                
+                const icon = {
+                    'reach': 'fa-paper-plane',
+                    'channel': 'fa-check-circle',
+                    'iqc': 'fa-image',
+                    'sticker': 'fa-sticky-note',
+                    'login': 'fa-sign-in-alt',
+                    'member': 'fa-user-plus'
+                }[item.type] || 'fa-history';
+                
+                html += `
+                    <div class="p-15 mb-10 rounded bg-gray-light">
+                        <div class="flex justify-between items-center mb-5">
+                            <div class="flex items-center gap-10">
+                                <i class="fas ${icon} text-primary"></i>
+                                <span class="font-bold">${item.description}</span>
+                            </div>
+                            <span class="text-sm opacity-75">${formatDate(item.timestamp)}</span>
+                        </div>
+                        ${item.details ? `<p class="text-sm opacity-75">${item.details}</p>` : ''}
+                    </div>
+                `;
+            });
+            
+            historyList.innerHTML = html;
+        }
+
+        function clearHistory() {
+            if (confirm('Hapus semua riwayat?')) {
+                localStorage.removeItem('lanzHistory');
+                loadHistory();
+                showNotification('success', 'Riwayat Dihapus', 'Semua riwayat telah dihapus');
+            }
+        }
+
+        function loadMembers() {
+            const members = JSON.parse(localStorage.getItem('lanzMembers')) || [];
+            
+            if (members.length === 0) {
+                membersList.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center opacity-50">Belum ada anggota</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let html = '';
+            members.forEach(member => {
+                html += `
+                    <tr>
+                        <td>${member.name}</td>
+                        <td><span class="badge ${member.role === 'vip' ? 'badge-success' : 'badge-primary'}">${member.role}</span></td>
+                        <td>Rp ${member.balance.toLocaleString()}</td>
+                        <td>${member.expiry} hari</td>
+                        <td><span class="badge ${member.status === 'active' ? 'badge-success' : 'badge-danger'}">${member.status}</span></td>
+                        <td>
+                            <button class="btn-icon edit-member" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon delete-member" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            membersList.innerHTML = html;
+        }
+
+        function addMember() {
+            const name = memberName.value.trim();
+            const role = memberRole.value;
+            const balance = parseInt(memberBalance.value);
+            const expiry = parseInt(memberExpiry.value);
+            
+            if (!name) {
+                showError('Silakan masukkan nama anggota');
+                return;
+            }
+            
+            if (balance < 0) {
+                showError('Saldo tidak valid');
+                return;
+            }
+            
+            if (expiry < 1 || expiry > 365) {
+                showError('Masa aktif harus 1-365 hari');
+                return;
+            }
+            
+            const members = JSON.parse(localStorage.getItem('lanzMembers')) || [];
+            members.push({
+                id: Date.now(),
+                name,
+                role,
+                balance,
+                expiry,
+                status: 'active',
+                createdAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('lanzMembers', JSON.stringify(members));
+            
+            // Clear form
+            memberName.value = '';
+            memberBalance.value = '50000';
+            memberExpiry.value = '30';
+            
+            addUserHistory('member', `Menambahkan anggota: ${name}`, role);
+            loadMembers();
+            showNotification('success', 'Anggota Ditambahkan', `${name} berhasil ditambahkan`);
+        }
+
+        function addUserHistory(type, description, details = '') {
+            const history = JSON.parse(localStorage.getItem('lanzHistory')) || [];
+            history.unshift({
+                type,
+                description,
+                details,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Keep only last 100 items
+            if (history.length > 100) {
+                history.pop();
+            }
+            
+            localStorage.setItem('lanzHistory', JSON.stringify(history));
+            
+            // Update recent activity
+            updateRecentActivity();
+        }
+
+        function updateRecentActivity() {
+            const history = JSON.parse(localStorage.getItem('lanzHistory')) || [];
+            const recent = history.slice(0, 5);
+            
+            if (recent.length === 0) {
+                recentActivity.innerHTML = '<p class="opacity-50">Belum ada aktivitas</p>';
+                return;
+            }
+            
+            let html = '<div class="space-y-10">';
+            recent.forEach(item => {
+                const icon = {
+                    'reach': 'fa-paper-plane text-primary',
+                    'channel': 'fa-check-circle text-success',
+                    'iqc': 'fa-image text-warning',
+                    'sticker': 'fa-sticky-note text-info',
+                    'login': 'fa-sign-in-alt',
+                    'member': 'fa-user-plus'
+                }[item.type] || 'fa-history';
+                
+                html += `
+                    <div class="flex items-center gap-10">
+                        <i class="fas ${icon}"></i>
+                        <div class="flex-1">
+                            <p class="font-medium">${item.description}</p>
+                            <p class="text-sm opacity-75">${formatDate(item.timestamp)}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            recentActivity.innerHTML = html;
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            localStorage.setItem('lanzTheme', isDarkMode ? 'dark' : 'light');
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+            
+            showNotification('info', 'Tema Diubah', `Mode ${isDarkMode ? 'gelap' : 'terang'} diaktifkan`);
+        }
+
+        function toggleDarkMode() {
+            isDarkMode = darkModeToggle.checked;
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            localStorage.setItem('lanzTheme', isDarkMode ? 'dark' : 'light');
+        }
+
+        function updateNotifications() {
+            const enabled = notificationsToggle.checked;
+            localStorage.setItem('lanzNotifications', enabled);
+            showNotification('info', 'Notifikasi', `Notifikasi ${enabled ? 'diaktifkan' : 'dinonaktifkan'}`);
+        }
+
+        function updateLanguage() {
+            const lang = languageSelect.value;
+            localStorage.setItem('lanzLanguage', lang);
+            showNotification('info', 'Bahasa', `Bahasa diubah ke ${lang === 'id' ? 'Indonesia' : 'Inggris'}`);
+        }
+
+        function clearLocalData() {
+            if (confirm('Hapus semua data lokal? Riwayat dan pengaturan akan dihapus.')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function logoutUser() {
+            // Disconnect from server
+            if (userData) {
+                userServer.disconnect(userData.id);
+            }
+            
+            localStorage.clear();
+            location.reload();
+        }
+
+        function showExpiryModal() {
+            expiryModal.classList.remove('hidden');
+            userPanel.classList.add('hidden');
+        }
+
+        // ==================== ADMIN FUNCTIONS ====================
+        function updateAdminUI() {
+            // Update server time
+            updateServerTime();
+            setInterval(updateServerTime, 1000);
+            
+            // Update server status
+            updateAdminServerStatus();
+            setInterval(updateAdminServerStatus, 5000);
+        }
+
+        function updateServerTime() {
+            const now = new Date();
+            serverTime.textContent = now.toLocaleTimeString('id-ID');
+        }
+
+        function updateAdminServerStatus() {
+            const userStatus = userServer.getStatus();
+            const adminStatus = adminServer.getStatus();
+            
+            // User server
+            userServerUsers.textContent = userStatus.connected;
+            userServerUptime.textContent = userStatus.uptime;
+            userServerMemory.textContent = `${userStatus.memory}%`;
+            userServerCPU.textContent = `${userStatus.cpu}%`;
+            
+            if (userStatus.status === 'online') {
+                userServerStatusBadge.className = 'server-indicator server-online';
+                userServerStatusBadge.innerHTML = '<span class="server-dot"></span><span>Online</span>';
+            } else if (userStatus.status === 'restarting') {
+                userServerStatusBadge.className = 'server-indicator server-maintenance';
+                userServerStatusBadge.innerHTML = '<span class="server-dot"></span><span>Restarting</span>';
+            } else {
+                userServerStatusBadge.className = 'server-indicator server-offline';
+                userServerStatusBadge.innerHTML = '<span class="server-dot"></span><span>Offline</span>';
+            }
+            
+            // Admin server
+            adminServerAdmins.textContent = adminStatus.connected;
+            adminServerUptime.textContent = adminStatus.uptime;
+            adminServerMemory.textContent = `${adminStatus.memory}%`;
+            adminServerCPU.textContent = `${adminStatus.cpu}%`;
+            
+            if (adminStatus.status === 'online') {
+                adminServerStatusBadge.className = 'server-indicator server-online';
+                adminServerStatusBadge.innerHTML = '<span class="server-dot"></span><span>Online</span>';
+                adminServerStatus.textContent = 'Master Server Online';
+            } else {
+                adminServerStatusBadge.className = 'server-indicator server-offline';
+                adminServerStatusBadge.innerHTML = '<span class="server-dot"></span><span>Offline</span>';
+                adminServerStatus.textContent = 'Master Server Offline';
+            }
+            
+            // Update stats
+            systemActiveServers.textContent = (userStatus.status === 'online' ? 1 : 0) + (adminStatus.status === 'online' ? 1 : 0);
+        }
+
+        function loadAdminData() {
+            // Load keys
+            loadAdminKeys();
+            
+            // Load users
+            loadAdminUsers();
+            
+            // Update stats
+            updateAdminStats();
+        }
+
+        function setupAdminEventListeners() {
+            // Tabs
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Logout
+            adminLogoutBtn.addEventListener('click', logoutAdmin);
+            
+            // Keys
+            generateKeyBtn.addEventListener('click', generateAdminKey);
+            generateMultipleBtn.addEventListener('click', generateMultipleAdminKeys);
+            copyKeyBtn.addEventListener('click', copyAdminKey);
+            refreshKeysBtn.addEventListener('click', loadAdminKeys);
+            
+            // Users
+            userSearch.addEventListener('input', searchAdminUsers);
+            updateUserBtn.addEventListener('click', updateAdminUser);
+            deleteUserBtn.addEventListener('click', deleteAdminUser);
+            
+            // Servers
+            refreshServersBtn.addEventListener('click', updateAdminServerStatus);
+            document.querySelectorAll('[data-server]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const server = this.getAttribute('data-server');
+                    const action = this.getAttribute('data-action');
+                    controlServer(server, action);
+                });
+            });
+            executeServerActionBtn.addEventListener('click', executeAdminServerAction);
+            
+            // Settings
+            changePasswordBtn.addEventListener('click', changeAdminPassword);
+            backupDataBtn.addEventListener('click', backupAdminData);
+            restoreDataBtn.addEventListener('click', restoreAdminData);
+            viewAnalyticsBtn.addEventListener('click', viewAdminAnalytics);
+            adminNotifications.addEventListener('change', updateAdminNotificationsSetting);
+        }
+
+        function startAdminUpdates() {
+            // Update server status every 5 seconds
+            setInterval(updateAdminServerStatus, 5000);
+            
+            // Update stats every 30 seconds
+            setInterval(updateAdminStats, 30000);
+        }
+
+        function generateAdminKey() {
+            const prefix = keyPrefix.value.trim() || 'LANZ-';
+            const length = parseInt(keyLength.value) || 16;
+            const role = keyRole.value;
+            const balance = parseInt(keyBalance.value) || 100000;
+            const expiry = parseInt(keyExpiry.value) || 30;
+            const limit = parseInt(keyLimit.value) || 1;
+            
+            const key = generateRandomKey(prefix, length);
+            
+            // Show generated key
+            generatedKey.textContent = key;
+            generatedRole.textContent = role;
+            generatedBalance.textContent = `Rp ${balance.toLocaleString()}`;
+            generatedExpiry.textContent = `${expiry} hari`;
+            generatedKeyContainer.classList.remove('hidden');
+            
+            // Save key
+            const keys = JSON.parse(localStorage.getItem('adminKeys')) || [];
+            keys.push({
+                key,
+                role,
+                balance,
+                expiry,
+                limit,
+                used: 0,
+                status: 'active',
+                createdAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('adminKeys', JSON.stringify(keys));
+            
+            showNotification('success', 'Key Berhasil', 'Key berhasil dibuat');
+            loadAdminKeys();
+        }
+
+        function generateMultipleAdminKeys() {
+            for (let i = 0; i < 10; i++) {
+                setTimeout(generateAdminKey, i * 100);
+            }
+            showNotification('success', '10 Keys Berhasil', '10 keys berhasil dibuat');
+        }
+
+        function copyAdminKey() {
+            navigator.clipboard.writeText(generatedKey.textContent)
+                .then(() => showNotification('success', 'Key Disalin', 'Key berhasil disalin ke clipboard'))
+                .catch(err => showError('Gagal menyalin key: ' + err));
+        }
+
+        function loadAdminKeys() {
+            const keys = JSON.parse(localStorage.getItem('adminKeys')) || [];
+            
+            if (keys.length === 0) {
+                keysList.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center opacity-50">Belum ada key</td>
+                    </tr>
+                `;
+                systemTotalKeys.textContent = '0';
+                return;
+            }
+            
+            let html = '';
+            keys.forEach((key, index) => {
+                html += `
+                    <tr>
+                        <td><code class="text-xs">${key.key}</code></td>
+                        <td><span class="badge ${key.role === 'vip' ? 'badge-warning' : key.role === 'admin' ? 'badge-danger' : 'badge-primary'}">${key.role}</span></td>
+                        <td>Rp ${key.balance.toLocaleString()}</td>
+                        <td>${key.expiry} hari</td>
+                        <td>${key.used} / ${key.limit}</td>
+                        <td><span class="badge ${key.status === 'active' ? 'badge-success' : 'badge-danger'}">${key.status}</span></td>
+                        <td>
+                            <button class="btn-icon delete-key" data-index="${index}" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            keysList.innerHTML = html;
+            systemTotalKeys.textContent = keys.length;
+            
+            // Add delete listeners
+            document.querySelectorAll('.delete-key').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteAdminKey(index);
+                });
+            });
+        }
+
+        function deleteAdminKey(index) {
+            if (confirm('Hapus key ini?')) {
+                const keys = JSON.parse(localStorage.getItem('adminKeys')) || [];
+                keys.splice(index, 1);
+                localStorage.setItem('adminKeys', JSON.stringify(keys));
+                loadAdminKeys();
+                showNotification('success', 'Key Dihapus', 'Key berhasil dihapus');
+            }
+        }
+
+        function loadAdminUsers() {
+            // Load from localStorage
+            const users = JSON.parse(localStorage.getItem('lanzUsers')) || [];
+            const allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+            
+            // Update stats
+            const active = users.filter(u => u.status === 'active').length;
+            const expired = users.filter(u => u.status === 'expired').length;
+            const vip = users.filter(u => u.role === 'vip').length;
+            const online = userServer.getStatus().connected;
+            
+            activeUsers.textContent = active;
+            expiredUsers.textContent = expired;
+            vipUsers.textContent = vip;
+            onlineUsers.textContent = online;
+            totalUsers.textContent = users.length;
+            systemTotalUsers.textContent = users.length;
+            
+            // Populate edit dropdown
+            editUserSelect.innerHTML = '<option value="">Pilih pengguna</option>';
+            users.forEach((user, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${user.name || 'User'} (${user.key?.substring(0, 8)}...)`;
+                editUserSelect.appendChild(option);
+            });
+            
+            // Display users
+            displayAdminUsers(users);
+        }
+
+        function displayAdminUsers(users) {
+            if (users.length === 0) {
+                adminUsersList.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center opacity-50">Belum ada pengguna</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let html = '';
+            users.forEach((user, index) => {
+                const lastActive = user.lastActive ? new Date(user.lastActive) : new Date();
+                const isOnline = userServer.connectedUsers.has(user.id);
+                
+                html += `
+                    <tr>
+                        <td>${user.name || 'User'}</td>
+                        <td><code class="text-xs">${user.key?.substring(0, 10)}...</code></td>
+                        <td><span class="badge ${user.role === 'vip' ? 'badge-warning' : user.role === 'admin' ? 'badge-danger' : 'badge-primary'}">${user.role}</span></td>
+                        <td>Rp ${user.balance?.toLocaleString() || '0'}</td>
+                        <td>${user.expiryDays || 0} hari</td>
+                        <td>
+                            <span class="badge ${user.status === 'active' ? 'badge-success' : user.status === 'expired' ? 'badge-danger' : 'badge-warning'}">${user.status}</span>
+                            ${isOnline ? '<span class="server-dot ml-10" style="background: #10b981;"></span>' : ''}
+                        </td>
+                        <td>${formatDate(lastActive)}</td>
+                        <td>
+                            <button class="btn-icon edit-user-btn" data-index="${index}" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon delete-user-btn" data-index="${index}" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            adminUsersList.innerHTML = html;
+            
+            // Add event listeners
+            document.querySelectorAll('.edit-user-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    editAdminUser(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-user-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteAdminUserConfirm(index);
+                });
+            });
+        }
+
+        function searchAdminUsers() {
+            const query = userSearch.value.toLowerCase();
+            const users = JSON.parse(localStorage.getItem('lanzUsers')) || [];
+            
+            if (!query) {
+                displayAdminUsers(users);
+                return;
+            }
+            
+            const filtered = users.filter(user => 
+                (user.name && user.name.toLowerCase().includes(query)) ||
+                (user.key && user.key.toLowerCase().includes(query)) ||
+                (user.role && user.role.toLowerCase().includes(query))
+            );
+            
+            displayAdminUsers(filtered);
+        }
+
+        function editAdminUser(index) {
+            const users = JSON.parse(localStorage.getItem('lanzUsers')) || [];
+            const user = users[index];
+            
+            if (!user) return;
+            
+            editUserSelect.value = index;
+            editUserRole.value = user.role || 'member';
+            editUserBalance.value = user.balance || 0;
+            editUserExpiry.value = 0;
+            editUserStatus.value = user.status || 'active';
+        }
+
+        function updateAdminUser() {
+            const index = editUserSelect.value;
+            
+            if (index === '') {
+                showError('Pilih pengguna terlebih dahulu');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('lanzUsers')) || [];
+            const user = users[index];
+            
+            if (!user) return;
+            
+            // Update user
+            user.role = editUserRole.value;
+            user.balance = parseInt(editUserBalance.value) || 0;
+            
+            if (editUserExpiry.value > 0) {
+                const expiryDate = new Date(user.expiryDate || new Date());
+                expiryDate.setDate(expiryDate.getDate() + parseInt(editUserExpiry.value));
+                user.expiryDate = expiryDate.toISOString();
+            }
+            
+            user.status = editUserStatus.value;
+            
+            users[index] = user;
+            localStorage.setItem('lanzUsers', JSON.stringify(users));
+            
+            showNotification('success', 'Pengguna Diupdate', 'Data pengguna berhasil diupdate');
+            loadAdminUsers();
+        }
+
+        function deleteAdminUserConfirm(index) {
+            if (confirm('Hapus pengguna ini?')) {
+                deleteAdminUser(index);
+            }
+        }
+
+        function deleteAdminUser(index) {
+            const users = JSON.parse(localStorage.getItem('lanzUsers')) || [];
+            
+            if (index >= 0 && index < users.length) {
+                const user = users[index];
+                
+                // Disconnect from server
+                if (user.id) {
+                    userServer.disconnect(user.id);
+                }
+                
+                users.splice(index, 1);
+                localStorage.setItem('lanzUsers', JSON.stringify(users));
+                
+                showNotification('success', 'Pengguna Dihapus', 'Pengguna berhasil dihapus');
+                loadAdminUsers();
+            }
+        }
+
+        function controlServer(server, action) {
+            let targetServer;
+            
+            if (server === 'user') {
+                targetServer = userServer;
+            } else if (server === 'admin') {
+                targetServer = adminServer;
+            } else {
+                showError('Server tidak ditemukan');
+                return;
+            }
+            
+            switch(action) {
+                case 'restart':
+                    targetServer.restart();
+                    showNotification('warning', 'Server Restart', `Server ${server} sedang restart...`);
+                    break;
+                case 'stop':
+                    targetServer.stop();
+                    showNotification('error', 'Server Stopped', `Server ${server} telah dihentikan`);
+                    break;
+            }
+            
+            updateAdminServerStatus();
+        }
+
+        function executeAdminServerAction() {
+            const action = serverAction.value;
+            const serverId = serverIdInput.value.trim().toLowerCase();
+            const message = serverMessage.value.trim();
+            
+            let targetServers = [];
+            
+            if (!serverId || serverId === 'user') {
+                targetServers.push(userServer);
+            }
+            if (!serverId || serverId === 'admin') {
+                targetServers.push(adminServer);
+            }
+            
+            targetServers.forEach(server => {
+                switch(action) {
+                    case 'restart':
+                        server.restart();
+                        break;
+                    case 'stop':
+                        server.stop();
+                        break;
+                    case 'maintenance':
+                        server.status = 'maintenance';
+                        break;
+                    case 'delete':
+                        server.status = 'offline';
+                        server.connectedUsers.clear();
+                        break;
+                }
+            });
+            
+            if (message) {
+                showNotification('info', 'Pesan Dikirim', `Pesan dikirim ke pengguna: "${message}"`);
+            }
+            
+            const actionText = {
+                'restart': 'direstart',
+                'stop': 'dihentikan',
+                'maintenance': 'mode maintenance',
+                'delete': 'dihapus'
+            }[action] || 'diperbarui';
+            
+            showSuccess(`Server berhasil ${actionText}!`);
+            updateAdminServerStatus();
+            
+            // Clear form
+            serverIdInput.value = '';
+            serverMessage.value = '';
+        }
+
+        function updateAdminStats() {
+            const keys = JSON.parse(localStorage.getItem('adminKeys')) || [];
+            const users = JSON.parse(localStorage.getItem('lanzUsers')) || [];
+            
+            systemTotalKeys.textContent = keys.length;
+            systemTotalUsers.textContent = users.length;
+            
+            // Calculate revenue (example)
+            const revenue = keys.reduce((sum, key) => sum + (key.balance || 0), 0);
+            totalRevenue.textContent = `Rp ${revenue.toLocaleString()}`;
+        }
+
+        function changeAdminPassword() {
+            const newPassword = prompt('Masukkan password admin baru:');
+            if (newPassword && newPassword.length >= 6) {
+                ADMIN_CREDENTIALS.password = newPassword;
+                showNotification('success', 'Password Diubah', 'Password admin berhasil diubah');
+            } else if (newPassword !== null) {
+                showError('Password harus minimal 6 karakter');
+            }
+        }
+
+        function backupAdminData() {
+            const backup = {
+                timestamp: new Date().toISOString(),
+                users: JSON.parse(localStorage.getItem('lanzUsers')) || [],
+                keys: JSON.parse(localStorage.getItem('adminKeys')) || [],
+                history: JSON.parse(localStorage.getItem('lanzHistory')) || [],
+                stats: JSON.parse(localStorage.getItem('lanzStats')) || {},
+                members: JSON.parse(localStorage.getItem('lanzMembers')) || []
+            };
+            
+            const dataStr = JSON.stringify(backup, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.download = `lanz-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.href = url;
+            link.click();
+            
+            URL.revokeObjectURL(url);
+            
+            showNotification('success', 'Backup Berhasil', 'Data berhasil dibackup');
+        }
+
+        function restoreAdminData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const backup = JSON.parse(e.target.result);
+                        
+                        if (backup.users) localStorage.setItem('lanzUsers', JSON.stringify(backup.users));
+                        if (backup.keys) localStorage.setItem('adminKeys', JSON.stringify(backup.keys));
+                        if (backup.history) localStorage.setItem('lanzHistory', JSON.stringify(backup.history));
+                        if (backup.stats) localStorage.setItem('lanzStats', JSON.stringify(backup.stats));
+                        if (backup.members) localStorage.setItem('lanzMembers', JSON.stringify(backup.members));
+                        
+                        showNotification('success', 'Restore Berhasil', 'Data berhasil direstore');
+                        loadAdminData();
+                    } catch (error) {
+                        showError('Format file backup tidak valid');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function viewAdminAnalytics() {
+            showNotification('info', 'Analytics', 'Fitur analytics akan segera hadir');
+        }
+
+        function updateAdminNotificationsSetting() {
+            const enabled = adminNotifications.checked;
+            localStorage.setItem('adminNotifications', enabled);
+            showNotification('info', 'Notifikasi', `Notifikasi admin ${enabled ? 'diaktifkan' : 'dinonaktifkan'}`);
+        }
+
+        function logoutAdmin() {
+            // Disconnect from admin server
+            adminServer.disconnect('admin-' + Date.now());
+            
+            localStorage.removeItem('adminSession');
+            location.reload();
+        }
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide preloader after 2 seconds
+            setTimeout(hidePreloader, 2000);
+            
+            // Check for saved theme
+            const savedTheme = localStorage.getItem('lanzTheme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                if (darkModeToggle) darkModeToggle.checked = true;
+            }
+            
+            // Check user session
+            checkUserSession();
+            
+            // Setup key modal events
+            submitKeyBtn.addEventListener('click', function() {
+                const key = accessKeyInput.value.trim();
+                
+                if (!key) {
+                    showError('Silakan masukkan key');
+                    return;
+                }
+                
+                // Check if key is admin key
+                if (key === ADMIN_CREDENTIALS.masterKey) {
+                    showAdminLoginModal();
+                    return;
+                }
+                
+                // Validate key format
+                if (!key.startsWith('LANZ-')) {
+                    showError('Format key tidak valid');
+                    return;
+                }
+                
+                // Check key in localStorage (for demo)
+                const keys = JSON.parse(localStorage.getItem('adminKeys')) || [];
+                const validKey = keys.find(k => k.key === key && k.status === 'active' && k.used < k.limit);
+                
+                if (validKey) {
+                    // Create user session
+                    userData = {
+                        id: 'user_' + Date.now(),
+                        key: key,
+                        name: 'User ' + Math.floor(Math.random() * 1000),
+                        role: validKey.role,
+                        balance: validKey.balance,
+                        expiryDate: new Date(Date.now() + validKey.expiry * 24 * 60 * 60 * 1000).toISOString(),
+                        status: 'active',
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    // Update key usage
+                    validKey.used++;
+                    localStorage.setItem('adminKeys', JSON.stringify(keys));
+                    
+                    // Save user
+                    const users = JSON.parse(localStorage.getItem('lanzUsers')) || [];
+                    users.push(userData);
+                    localStorage.setItem('lanzUsers', JSON.stringify(users));
+                    
+                    // Save session
+                    localStorage.setItem('lanzUser', JSON.stringify(userData));
+                    localStorage.setItem('lanzKey', key);
+                    
+                    // Connect to user server
+                    if (userServer.connect(userData.id)) {
+                        initializeUserPanel();
+                    } else {
+                        showError('User server sedang offline');
+                    }
+                } else {
+                    showError('Key tidak valid atau sudah digunakan');
+                }
+            });
+            
+            // Admin access button
+            adminAccessBtn.addEventListener('click', showAdminLoginModal);
+            
+            // Admin login
+            adminLoginBtn.addEventListener('click', function() {
+                const username = adminUsername.value.trim();
+                const password = adminPassword.value.trim();
+                
+                if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                    // Save admin session
+                    localStorage.setItem('adminSession', JSON.stringify({
+                        username,
+                        timestamp: Date.now()
+                    }));
+                    
+                    initializeAdminPanel();
+                } else {
+                    showError('Username atau password salah');
+                }
+            });
+            
+            // Back to key modal
+            backToKeyBtn.addEventListener('click', showKeyModal);
+            
+            // Enter key on Enter press
+            accessKeyInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    submitKeyBtn.click();
+                }
+            });
+            
+            adminPassword.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    adminLoginBtn.click();
+                }
+            });
+            
+            // Initialize system info
+            if (browserInfo) {
+                browserInfo.textContent = navigator.userAgent.substring(0, 30) + '...';
+            }
+            
+            if (storageInfo) {
+                if (navigator.storage && navigator.storage.estimate) {
+                    navigator.storage.estimate().then(estimate => {
+                        const used = estimate.usage || 0;
+                        const total = estimate.quota || 0;
+                        const percent = total > 0 ? Math.round((used / total) * 100) : 0;
+                        storageInfo.textContent = `${formatBytes(used)} / ${formatBytes(total)} (${percent}%)`;
+                    });
+                } else {
+                    storageInfo.textContent = 'Tidak tersedia';
+                }
+            }
+            
+            // Format bytes function
+            function formatBytes(bytes, decimals = 2) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const dm = decimals < 0 ? 0 : decimals;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+            }
+        });
+    </script>
+</body>
+</html>
